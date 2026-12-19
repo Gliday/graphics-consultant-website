@@ -48,7 +48,17 @@ src/
 public/
   assets/portfolio/     optimised WebP images per project, referenced from src/content/projects.ts
 docs/                   research, creative direction, design system and content documentation
+prototypes/             standalone, self-contained HTML design prototypes (not part of the Next.js build)
 ```
+
+## Design prototypes
+
+`prototypes/` holds single-file HTML experiments for the next design direction. Open them by double-clicking, no build step needed.
+
+- `yc-studio-inspired.html` (v1): expanding hero panel, sticky process stack, shutter page transitions, circle-reveal menu, project view that expands from the card.
+- `yc-studio-v2.html` (v2): v1 plus a dark "hall of fame" project wall with notched cards and a per-card liquid-blob reveal, warp-line hero backdrop, serif accents, amber menu, notched end frame and a corner availability widget.
+
+Both use generated SVG artwork as placeholders. In each file, the `WORKS` list at the top of the script is the single place to edit projects. Nothing in `prototypes/` is deployed by Vercel.
 
 ## Adding a new portfolio project
 
