@@ -13,7 +13,7 @@ The portfolio website for **YC Studio** (YukaCreates) — the design studio prac
 - [Next.js 16](https://nextjs.org) (App Router, Turbopack)
 - TypeScript, React 19
 - Tailwind CSS v4 (CSS-first `@theme`, no `tailwind.config`)
-- [`motion`](https://motion.dev) (Framer Motion) for scroll reveals, respecting `prefers-reduced-motion`
+- Hand-written CSS + small client components for motion (no animation library); everything respects `prefers-reduced-motion`
 - `next/font/google` for self-hosted Bricolage Grotesque + Inter
 
 ## Local development
@@ -43,7 +43,8 @@ npx eslint .
 ```
 src/
   app/                  routes (App Router): home, /work, /work/[slug], /services, /about, /contact, 404, sitemap, robots
-  components/           reusable UI (Header, Footer, ProjectCard, WorkGrid, ContactForm, Reveal, GridBackdrop, ...)
+  components/           Chrome (header, menu, page transitions, cursor), ProjectWall (liquid-reveal cards), Warp, ExpandPanel, Endcap, Sections, Art, ...
+  lib/                  art.ts (generative SVG graphics), wall.ts (project data -> wall cards)
   content/              all site copy + project data (site.ts, projects.ts, services.ts, about.ts, portfolio-images.json)
 public/
   assets/portfolio/     optimised WebP images per project, referenced from src/content/projects.ts
@@ -71,7 +72,7 @@ Both use generated SVG artwork as placeholders. In each file, the `WORKS` list a
 
 - Swap any file in `public/assets/portfolio/<slug>/` — keep the same filename to avoid touching the manifest, or update `portfolio-images.json` if dimensions/filenames change.
 - All page copy (bio, services, nav labels, contact details, tagline) lives in `src/content/*.ts` — edit those files directly; no component code needs to change for a copy update.
-- Brand colours, fonts and the "loose grid" motif are defined once in `src/app/globals.css` (`@theme` block) and `src/components/GridBackdrop.tsx`.
+- Brand colours and fonts are defined in `src/app/globals.css` (`@theme` block); the full visual system (header, wall, end frame, transitions) lives in `src/app/yc.css`.
 
 ## Known placeholders to replace before launch
 

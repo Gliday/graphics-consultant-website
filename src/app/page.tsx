@@ -1,154 +1,93 @@
-import Image from "next/image";
 import Link from "next/link";
-import { GridBackdrop } from "@/components/GridBackdrop";
-import { Reveal } from "@/components/Reveal";
-import { ProjectCard } from "@/components/ProjectCard";
-import { LivingCover } from "@/components/LivingCover";
-import { AvailabilityBadge } from "@/components/AvailabilityBadge";
-import { projects, projectImages } from "@/content/projects";
-import { services } from "@/content/services";
-import { site } from "@/content/site";
+import { Warp } from "@/components/Warp";
+import { Clock } from "@/components/Clock";
+import { ExpandPanel } from "@/components/ExpandPanel";
+import { WordReveal } from "@/components/WordReveal";
+import { CountUp } from "@/components/CountUp";
+import { ProjectWall } from "@/components/ProjectWall";
+import { Art } from "@/components/Art";
+import { Endcap } from "@/components/Endcap";
+import { Marquee, ServiceRows, ProcessStack, ScribbleHeading } from "@/components/Sections";
+import { topo } from "@/lib/art";
+import { wallItems } from "@/lib/wall";
+import { projects } from "@/content/projects";
 
-const featured = projects.filter((p) => p.featured).slice(0, 6);
-const logofolioImage = projectImages("logofolio")[0];
-const heroReel = featured.map((p) => projectImages(p.slug)[0]).filter(Boolean);
+const homeWall = wallItems(projects.filter((p) => p.tier === 1).concat(projects.filter((p) => p.tier === 2).slice(0, 3)));
 
 export default function Home() {
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-bone">
-        <GridBackdrop />
-        <div className="relative mx-auto max-w-6xl px-6 py-28 sm:py-36">
-          <Reveal>
-            <AvailabilityBadge className="text-bone/70" />
-          </Reveal>
-          <Reveal index={1}>
-            <h1 className="mt-6 font-display text-[13vw] font-extrabold leading-[0.92] tracking-tight sm:text-7xl md:text-8xl">
-              Design with a
-              <br />
-              <span className="text-amber">point of view.</span>
+      <main id="main">
+        <section className="hero" data-hdr="light-bg">
+          <Warp />
+          <div className="hero__top">
+            <h1 className="display hero__name" aria-label="Yuka Creates">
+              <span className="ln"><span>Yuka</span></span>
+              <span className="ln"><span>Creates</span></span>
             </h1>
-          </Reveal>
-          <Reveal index={2}>
-            <p className="mt-8 max-w-xl text-lg text-bone/80">{site.description}</p>
-          </Reveal>
-          <Reveal index={3}>
-            <div className="mt-10 flex flex-wrap gap-4">
-              <Link
-                href="/work"
-                className="bg-amber px-6 py-3 font-display text-sm font-bold uppercase tracking-wider text-ink transition-colors hover:bg-amber-soft"
-              >
-                See the work
-              </Link>
-              <Link
-                href="/contact"
-                className="border border-bone/30 px-6 py-3 text-sm font-bold uppercase tracking-wider transition-colors hover:border-amber hover:text-amber"
-              >
-                Start a project
-              </Link>
+            <p className="hero__blurb rv">Distinctive brand identities, sharp art direction and considered digital experiences — made to last.</p>
+            <div className="badge" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="circ" d="M60 60m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0" /></defs>
+                <text><textPath href="#circ" textLength="311" lengthAdjust="spacing">DESIGN WITH A POINT OF VIEW • BEAUTIFUL ERRORS • </textPath></text>
+              </svg>
+              <b>YC</b>
             </div>
-          </Reveal>
-        </div>
-
-        {heroReel.length > 0 && (
-          <Reveal index={4}>
-            <Link href="/work" className="group relative block">
-              <LivingCover
-                images={heroReel}
-                priority
-                sizes="100vw"
-                className="aspect-[3/4] w-full sm:aspect-[16/9] lg:aspect-[21/8]"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-transparent opacity-70" />
-              <span className="absolute bottom-6 left-6 inline-flex items-center gap-2 bg-amber px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-ink transition-colors group-hover:bg-amber-soft sm:left-8 sm:bottom-8">
-                Watch the work reel &rarr;
-              </span>
-            </Link>
-          </Reveal>
-        )}
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-        <Reveal>
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">Selected work</h2>
-            <Link href="/work" className="text-sm uppercase tracking-wider text-ink/60 hover:text-amber">
-              View all &rarr;
-            </Link>
           </div>
-        </Reveal>
-        <div className="mt-10 grid gap-x-10 gap-y-16 lg:grid-cols-2">
-          {featured.map((project, i) => (
-            <Reveal key={project.slug} index={i}>
-              <ProjectCard project={project} images={projectImages(project.slug).slice(0, 4)} index={i} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden bg-ink text-bone">
-        <GridBackdrop broken={false} />
-        <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28">
-          <Reveal>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">What I do</h2>
-          </Reveal>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2">
-            {services.map((service, i) => (
-              <Reveal key={service.title} index={i}>
-                <div className="border-t border-line-dark pt-6">
-                  <h3 className="font-display text-xl font-bold text-amber">{service.title}</h3>
-                  <p className="mt-3 text-bone/75">{service.description}</p>
-                </div>
-              </Reveal>
-            ))}
+          <div className="meta rv">
+            <div><Clock /><small>Brand + Art Direction</small></div>
+            <div><small>Based in</small>Nairobi, Kenya</div>
+            <div className="avail"><i /><span>Available for new projects</span></div>
           </div>
-          <Reveal index={4}>
-            <Link
-              href="/services"
-              className="mt-10 inline-block text-sm uppercase tracking-wider text-amber hover:text-amber-soft"
-            >
-              More on how I work &rarr;
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {logofolioImage && (
-        <section className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-          <Reveal>
-            <p className="text-center text-xs uppercase tracking-wider text-ink/50">Trusted by</p>
-          </Reveal>
-          <Reveal index={1}>
-            <div className="relative mx-auto mt-8 aspect-[3/2] max-w-4xl">
-              <Image
-                src={logofolioImage.src}
-                alt="A selection of client logos and marks designed by Yuka Gliday"
-                fill
-                sizes="(min-width: 1024px) 900px, 100vw"
-                className="object-contain"
-              />
-            </div>
-          </Reveal>
         </section>
-      )}
 
-      <section className="border-t border-line-light bg-bone-soft">
-        <div className="mx-auto max-w-6xl px-6 py-24 text-center">
-          <Reveal>
-            <h2 className="font-display text-3xl font-bold sm:text-5xl">
-              Have a brief? Let&rsquo;s make something worth remembering.
-            </h2>
-          </Reveal>
-          <Reveal index={1}>
-            <Link
-              href="/contact"
-              className="mt-8 inline-block bg-ink px-8 py-4 font-display text-sm font-bold uppercase tracking-wider text-bone transition-colors hover:bg-ink-soft"
-            >
-              Request a quote
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+        <ExpandPanel />
+
+        <section className="about" data-hdr="light-bg">
+          <div className="g12">
+            <div className="about__side rv"><Art className="tile" type="blocks" pal="a" seed={11} label="Abstract geometric portrait tile" /></div>
+            <div className="about__main">
+              <p className="eyebrow rv">About YC Studio</p>
+              <WordReveal text="We’re a multidisciplinary design practice shaping *brand* *identities,* art direction and *digital* *experiences* that help brands feel clear, *distinctive* and built to last." />
+              <p className="small rv">Every project starts with the brief, not a template: understand the brand first, then shape how it shows up — from layout and typography to motion. An outcome of beautiful errors, edited until every detail is intentional.</p>
+              <dl className="stats rv">
+                <div><CountUp to={8} suffix="+" /><dd>Years of practice</dd></div>
+                <div><CountUp to={projects.length} /><dd>Selected projects</dd></div>
+                <div><CountUp to={4} /><dd>Disciplines</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <Marquee />
+
+        <section className="works" data-hdr="dark">
+          <div dangerouslySetInnerHTML={{ __html: topo(9) }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} aria-hidden="true" />
+          <ScribbleHeading sub="Move across a card — the story surfaces through the liquid. Tap or click to open the project.">
+            Selected <span className="ser amber">works</span>
+          </ScribbleHeading>
+          <div className="rule" />
+          <ProjectWall items={homeWall} />
+          <Link className="more" href="/work">All projects <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg></Link>
+        </section>
+
+        <section className="services" data-hdr="light-bg">
+          <h2 className="display huge rv" style={{ marginBottom: "clamp(30px,5vw,70px)" }}>Services</h2>
+          <ServiceRows />
+        </section>
+
+        <section className="process" data-hdr="light-bg">
+          <h2 className="display huge rv">Process</h2>
+          <ProcessStack />
+        </section>
+
+        <section className="manifesto" data-hdr="light-bg">
+          <Art className="tile rv" type="sunburst" pal="c" seed={5} label="Abstract sunburst graphic" />
+          <blockquote className="rv">“An outcome of <em>beautiful</em> errors.”</blockquote>
+          <cite className="rv">YC Studio<small>The studio’s guiding line</small></cite>
+        </section>
+      </main>
+      <Endcap />
     </>
   );
 }

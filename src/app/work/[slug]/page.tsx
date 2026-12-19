@@ -3,21 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects, projectImages, getProject } from "@/content/projects";
 import { LivingCover } from "@/components/LivingCover";
+import { Endcap } from "@/components/Endcap";
+import { topo } from "@/lib/art";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/work/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
-  return {
-    title: project.title,
-    description: project.summary,
-  };
+  return { title: project.title, description: project.summary };
 }
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
@@ -28,110 +25,71 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   const images = projectImages(slug);
   const cover = images[0];
   const gallery = images.slice(1);
-
   const index = projects.findIndex((p) => p.slug === slug);
   const prev = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
 
   return (
-    <article>
-      <header className="bg-ink text-bone">
-        <div className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
-          <p className="text-xs uppercase tracking-wider text-amber">{project.category}</p>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-6xl">{project.title}</h1>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm">
-            <div>
-              <dt className="text-bone/50">Client</dt>
-              <dd>{project.client}</dd>
-            </div>
-            <div>
-              <dt className="text-bone/50">Year</dt>
-              <dd>{project.year}</dd>
-            </div>
-            {project.tools && (
-              <div>
-                <dt className="text-bone/50">Tools</dt>
-                <dd>{project.tools.join(", ")}</dd>
+    <>
+      <main id="main">
+        <header className="phero phero--dark" data-hdr="dark">
+          <div dangerouslySetInnerHTML={{ __html: topo(index + 3) }} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} aria-hidden="true" />
+          <p className="eyebrow" style={{ color: "var(--amber)" }}>{project.category} · {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</p>
+          <h1 className="display" style={{ fontSize: "clamp(40px,8vw,150px)", marginTop: 14 }}>{project.title}</h1>
+          <p style={{ color: "rgba(244,239,228,.78)" }}>{project.summary}</p>
+          <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-4 text-[11px] font-bold uppercase tracking-wider">
+            <div><dt style={{ opacity: 0.5 }}>Client</dt><dd>{project.client}</dd></div>
+            <div><dt style={{ opacity: 0.5 }}>Year</dt><dd>{project.year}</dd></div>
+            {project.tools && <div><dt style={{ opacity: 0.5 }}>Tools</dt><dd>{project.tools.join(", ")}</dd></div>}
+          </dl>
+        </header>
+
+        {cover && (
+          <LivingCover images={[cover]} alt={`${project.title} — cover image`} priority sizes="100vw" className="aspect-[16/10] w-full sm:aspect-[16/8]" />
+        )}
+
+        {(project.challenge || project.approach) && (
+          <section className="g12 px-[var(--pad)] py-[clamp(60px,9vw,150px)]" data-hdr="light-bg">
+            {project.challenge && (
+              <div className="rv col-span-12 md:col-span-5">
+                <h2 className="eyebrow" style={{ opacity: 0.5 }}>Challenge</h2>
+                <p className="mt-4 text-[clamp(17px,1.6vw,24px)] font-medium leading-snug tracking-tight">{project.challenge}</p>
               </div>
             )}
-          </dl>
-        </div>
-      </header>
-
-      {cover && (
-        <LivingCover
-          images={[cover]}
-          alt={`${project.title} — cover image`}
-          priority
-          sizes="100vw"
-          className="aspect-[16/10] w-full sm:aspect-[16/8]"
-        />
-      )}
-
-      <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
-        {project.challenge && (
-          <section className="mb-12">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ink/50">Challenge</h2>
-            <p className="mt-3 text-lg leading-relaxed">{project.challenge}</p>
+            {project.approach && (
+              <div className="rv col-span-12 mt-10 md:col-span-5 md:col-start-8 md:mt-0">
+                <h2 className="eyebrow" style={{ opacity: 0.5 }}>Approach</h2>
+                <p className="mt-4 text-[clamp(17px,1.6vw,24px)] font-medium leading-snug tracking-tight">{project.approach}</p>
+              </div>
+            )}
           </section>
         )}
-        {project.approach && (
-          <section className="mb-12">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ink/50">Approach</h2>
-            <p className="mt-3 text-lg leading-relaxed">{project.approach}</p>
+
+        {gallery.length > 0 && (
+          <section className="px-[var(--pad)] pb-[clamp(50px,7vw,110px)]" data-hdr="light-bg">
+            <div className="grid gap-[var(--pad)] sm:grid-cols-2">
+              {gallery.map((img, i) => (
+                <LivingCover key={img.src} images={[img]} alt={`${project.title} — detail ${i + 2}`} offset={i} sizes="(min-width: 640px) 50vw, 100vw" className="aspect-[4/3] rounded-[18px] bg-ink-soft" />
+              ))}
+            </div>
           </section>
         )}
-        {!project.challenge && (
-          <section className="mb-12">
-            <p className="text-lg leading-relaxed">{project.summary}</p>
+
+        {project.outcome && (
+          <section className="px-[var(--pad)] pb-[clamp(60px,9vw,150px)]" data-hdr="light-bg">
+            <div className="rv max-w-[900px]">
+              <h2 className="eyebrow" style={{ opacity: 0.5 }}>Outcome</h2>
+              <p className="display mt-4" style={{ fontSize: "clamp(26px,3.6vw,60px)", textTransform: "none", lineHeight: 1.02 }}>{project.outcome}</p>
+            </div>
           </section>
         )}
-      </div>
 
-      {gallery.length > 0 && (
-        <div className="mx-auto max-w-6xl px-6 pb-16 sm:pb-24">
-          <div className="grid gap-6 sm:grid-cols-2">
-            {gallery.map((img, i) => (
-              <LivingCover
-                key={img.src}
-                images={[img]}
-                alt={`${project.title} — detail ${i + 2}`}
-                offset={i}
-                sizes="(min-width: 640px) 50vw, 100vw"
-                className="aspect-[4/3] bg-ink-soft"
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {project.outcome && (
-        <div className="border-t border-line-light bg-bone-soft">
-          <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
-            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ink/50">Outcome</h2>
-            <p className="mt-3 text-lg leading-relaxed">{project.outcome}</p>
-          </div>
-        </div>
-      )}
-
-      <div className="border-t border-line-light">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-8 text-sm">
-            <Link href={`/work/${prev.slug}`} className="hover:text-amber">
-              &larr; {prev.title}
-            </Link>
-            <Link href={`/work/${next.slug}`} className="hover:text-amber">
-              {next.title} &rarr;
-            </Link>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-block bg-ink px-6 py-3 text-center font-display text-sm font-bold uppercase tracking-wider text-bone hover:bg-ink-soft"
-          >
-            Start a project like this
-          </Link>
-        </div>
-      </div>
-    </article>
+        <nav className="flex flex-col gap-6 border-t border-ink/15 px-[var(--pad)] py-12 sm:flex-row sm:items-center sm:justify-between" aria-label="More projects" data-hdr="light-bg">
+          <Link href={`/work/${prev.slug}`} className="text-sm font-bold uppercase tracking-wider hover:text-amber">&larr; {prev.title}</Link>
+          <Link href={`/work/${next.slug}`} className="text-sm font-bold uppercase tracking-wider hover:text-amber">{next.title} &rarr;</Link>
+        </nav>
+      </main>
+      <Endcap />
+    </>
   );
 }

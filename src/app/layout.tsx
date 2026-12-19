@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import { MotionConfig } from "motion/react";
 import "./globals.css";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import "./yc.css";
+import { Chrome } from "@/components/Chrome";
 import { site } from "@/content/site";
 
 const bricolage = Bricolage_Grotesque({
@@ -45,10 +44,7 @@ const structuredData = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: site.name,
-  founder: {
-    "@type": "Person",
-    name: "Yuka Gliday",
-  },
+  founder: { "@type": "Person", name: "Yuka Gliday" },
   description: site.description,
   email: site.email,
   telephone: site.phones[0].number,
@@ -56,27 +52,20 @@ const structuredData = {
   url: site.url,
 };
 
+/* Runs before first paint: marks JS-capable browsers and the first visit of a session
+   (the intro loader only plays once per session). */
+const bootScript = `try{var d=document.documentElement;d.classList.add('js');if(!sessionStorage.getItem('yc'))d.classList.add('ycfirst')}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-bone text-ink">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-        <MotionConfig reducedMotion="user">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-amber focus:px-4 focus:py-2 focus:text-ink"
-          >
-            Skip to content
-          </a>
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </MotionConfig>
+    <html lang="en" className={`${bricolage.variable} ${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="bg-bone text-ink">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <Chrome />
+        {children}
       </body>
     </html>
   );
